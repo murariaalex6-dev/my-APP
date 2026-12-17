@@ -1,0 +1,6 @@
+{
+  "name": "Alex Muraria — Digital Art Exhibition & Studio",
+  "description": "Curated digital art exhibition, Alex Arts signature reveal, interactive photograph-to-drawing comparisons, and studio archive for visual artist Alex Muraria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

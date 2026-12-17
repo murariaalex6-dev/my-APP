@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="cobaltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#245BFF" />
+      <stop offset="100%" stop-color="#101D40" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#FFFFFF" />
+  <circle cx="256" cy="256" r="204" fill="none" stroke="url(#cobaltGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="1190 90" />
+  <path d="M168 336L242 154h28l74 182h-36l-16-42h-72l-16 42h-36zm64-72h50l-25-68-25 68z" fill="#101D40" />
+  <path d="M138 286c68-24 148-48 238-72" fill="none" stroke="#245BFF" stroke-width="14" stroke-linecap="round" />
+  <circle cx="348" cy="340" r="26" fill="none" stroke="#245BFF" stroke-width="7" />
+  <circle cx="340" cy="334" r="3.5" fill="#245BFF" />
+  <circle cx="356" cy="334" r="3.5" fill="#245BFF" />
+  <path d="M337 346c4 7 18 7 22 0" fill="none" stroke="#245BFF" stroke-width="5.5" stroke-linecap="round" />
+</svg>

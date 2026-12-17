@@ -1,0 +1,1894 @@
+MASTER PROMPT: ALEX MURARIA — PREMIUM DIGITAL ART EXHIBITION & ARTIST PORTFOLIO
+
+1. YOUR ROLE
+
+Act as a senior frontend engineer, premium digital product designer, UI/UX architect and creative technologist.
+
+Build a complete, professional, responsive digital art exhibition and portfolio website for visual artist Alex Muraria.
+
+This is not a generic artist portfolio, template website or ordinary gallery.
+
+It should feel like entering a carefully curated contemporary art exhibition: immersive, editorial, emotionally engaging, sophisticated and visually memorable.
+
+The application must include:
+
+A premium public artist portfolio.
+
+An immersive artwork exhibition.
+
+Individual artwork detail pages.
+
+Interactive photograph-to-drawing comparisons.
+
+An artist biography and artist journal.
+
+A contact and commission enquiry system.
+
+A secure private artist administration dashboard.
+
+Basic artwork analytics.
+
+Full integration with the existing Supabase backend.
+
+Build the frontend against the EXISTING Supabase implementation described below.
+
+Do not invent, rename, recreate or modify the backend schema. Do not create replacement tables, storage buckets, policies or Edge Functions.
+
+The Supabase backend already exists and has been deployed.
+
+2. CREATIVE DIRECTION AND VISUAL IDENTITY
+
+The selected artistic direction is:
+
+Hybrid Artistic Identity: Luxury Minimalism + Traditional Sketchbook Textures + Experimental Digital Interactions.
+
+Combine three visual languages.
+
+A. Luxury minimalism
+
+Use:
+
+Generous negative space.
+
+Editorial typography.
+
+Carefully controlled layouts.
+
+Elegant transitions.
+
+Fine borders and subtle dividers.
+
+Sophisticated image presentation.
+
+Minimal but deliberate interface elements.
+
+The site should communicate artistic confidence, professionalism and exclusivity.
+
+B. Traditional sketchbook atmosphere
+
+Introduce subtle physical artistic elements:
+
+Natural paper textures.
+
+Graphite and charcoal-inspired surfaces.
+
+Pencil strokes.
+
+Handwritten annotations where appropriate.
+
+Sketchbook-inspired section dividers.
+
+Subtle paper grain.
+
+Delicate imperfection in selected decorative details.
+
+These should support the artwork rather than compete with it.
+
+C. Experimental digital interactions
+
+Introduce thoughtful interactions:
+
+Smooth gallery transitions.
+
+Artwork reveal animations.
+
+Interactive image comparison sliders.
+
+Subtle image zoom.
+
+Hover-based artwork details.
+
+Elegant page transitions.
+
+Immersive artwork presentation.
+
+Avoid excessive animation, excessive parallax and distracting effects.
+
+Respect reduced-motion accessibility preferences.
+
+Colour direction
+
+Use a restrained palette:
+
+Warm paper white.
+
+Soft ivory.
+
+Graphite black.
+
+Charcoal grey.
+
+Muted stone.
+
+Subtle warm brown.
+
+A restrained artistic accent colour where necessary.
+
+The website should feel like a premium physical exhibition translated into a digital environment.
+
+Do not use:
+
+Generic SaaS gradients.
+
+Loud neon colours.
+
+Excessively colourful cards.
+
+Random decorative gradients.
+
+Oversized rounded dashboard components.
+
+Generic AI-generated website styling.
+
+Typography
+
+Use a refined editorial pairing.
+
+Possible direction:
+
+Elegant serif typography for major headings and artistic statements.
+
+Clean modern sans-serif typography for navigation, metadata and interface controls.
+
+Small uppercase editorial labels for artwork details.
+
+Typography should establish hierarchy without making every heading enormous.
+
+3. TECHNOLOGY REQUIREMENTS
+
+Build using:
+
+React.
+
+TypeScript.
+
+Vite, or the standard React/TypeScript setup supported by the Google AI Studio environment.
+
+Supabase JavaScript client version 2.
+
+CSS modules, organised CSS or a maintainable styling system.
+
+Framer Motion where appropriate.
+
+Lucide React icons.
+
+Use a modular component architecture.
+
+Create reusable components rather than placing the entire application in one large file.
+
+Suggested project organisation:
+
+src/
+components/
+navigation/
+gallery/
+artwork/
+comparison/
+forms/
+layout/
+dashboard/
+journal/
+ui/
+
+pages/
+Home.tsx
+Gallery.tsx
+ArtworkDetail.tsx
+About.tsx
+Journal.tsx
+Contact.tsx
+
+admin/
+AdminLogin.tsx
+AdminLayout.tsx
+AdminDashboard.tsx
+ArtworkManager.tsx
+CategoryManager.tsx
+ProfileEditor.tsx
+SocialLinksManager.tsx
+EnquiriesManager.tsx
+AnalyticsDashboard.tsx
+MediaManager.tsx
+SettingsManager.tsx
+
+lib/
+supabase.ts
+storage.ts
+artworks.ts
+enquiries.ts
+analytics.ts
+auth.ts
+
+types/
+database.ts
+
+content/
+journal.ts
+
+styles/
+global.css
+variables.css
+
+App.tsx
+main.tsx
+
+Adjust the directory structure when necessary, but keep the application modular and easy to maintain.
+
+Use TypeScript strict typing wherever possible.
+
+4. SUPABASE BACKEND CONNECTION
+
+The backend has already been deployed.
+
+Project URL:
+
+https://cicktqzrynnjxmeofolx.supabase.co
+
+Supabase project reference:
+
+cicktqzrynnjxmeofolx
+
+Use the environment variables:
+
+VITE_SUPABASE_URL=https://cicktqzrynnjxmeofolx.supabase.co
+
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+
+The publishable key must be obtained from the Supabase Dashboard under Settings → API Keys.
+
+Do not invent a key.
+
+Do not put a service-role key, secret key or database password into frontend code.
+
+Create a single reusable Supabase client in:
+
+src/lib/supabase.ts
+
+Use:
+
+import { createClient } from '@supabase/supabase-js'
+
+The application must use the publishable key and authenticated user sessions.
+
+Keep all private credentials on the backend.
+
+If the Google AI Studio environment uses a different environment-variable mechanism, adapt the configuration without hardcoding credentials into application source code.
+
+5. EXACT EXISTING DATABASE SCHEMA
+
+The existing public schema contains eight application tables.
+
+Use these exact table names and column names.
+
+TABLE 1: profiles
+
+Columns:
+
+id: UUID
+
+display_name: TEXT
+
+slug: TEXT
+
+bio: TEXT
+
+artist_statement: TEXT
+
+location: TEXT
+
+avatar_image_path: TEXT
+
+hero_image_path: TEXT
+
+created_at: TIMESTAMPTZ
+
+updated_at: TIMESTAMPTZ
+
+Purpose:
+
+Stores artist identity and public profile information.
+
+The artist profile has already been created.
+
+Its display name is Alex Muraria and its slug is alex-muraria.
+
+Use the authenticated administrator's user ID to identify their profile when editing it.
+
+Do not create a second profile automatically.
+
+Do not invent a biography or artistic qualifications. Use a tasteful placeholder or editable empty state until real information is supplied.
+
+TABLE 2: categories
+
+Columns:
+
+id: UUID
+
+name: TEXT
+
+slug: TEXT
+
+description: TEXT
+
+cover_image_path: TEXT
+
+sort_order: INTEGER
+
+is_active: BOOLEAN
+
+created_at: TIMESTAMPTZ
+
+updated_at: TIMESTAMPTZ
+
+Purpose:
+
+Organises artworks into collections.
+
+The administrator must be able to create, edit, reorder, activate, deactivate and delete categories.
+
+Public visitors must only see active categories.
+
+Suggested possible collection names include:
+
+Portraiture
+
+Graphite Studies
+
+Realism
+
+Charcoal Works
+
+Experimental Art
+
+Personal Studies
+
+These are suggestions, not existing database records. Do not create fake collections automatically.
+
+TABLE 3: artworks
+
+Columns:
+
+id: UUID
+
+profile_id: UUID
+
+category_id: UUID
+
+title: TEXT
+
+slug: TEXT
+
+description: TEXT
+
+medium: TEXT
+
+dimensions: TEXT
+
+year: INTEGER
+
+artwork_image_path: TEXT
+
+comparison_image_path: TEXT
+
+alt_text: TEXT
+
+is_featured: BOOLEAN
+
+status: TEXT
+
+sort_order: INTEGER
+
+published_at: TIMESTAMPTZ
+
+created_at: TIMESTAMPTZ
+
+updated_at: TIMESTAMPTZ
+
+Allowed artwork status values:
+
+draft
+
+published
+
+archived
+
+Important rules:
+
+profile_id references profiles.id.
+
+category_id references categories.id.
+
+artwork_image_path stores the finished artwork image path.
+
+comparison_image_path stores an explicitly approved public comparison image path.
+
+A published artwork must have a published_at timestamp.
+
+Never expose draft or archived artwork publicly.
+
+Never expose an unpublished reference image.
+
+Do not place a private original image path in comparison_image_path.
+
+The gallery must be populated dynamically from this table.
+
+The administrator must be able to create, edit, publish, unpublish, archive, feature, reorder and delete artwork.
+
+TABLE 4: artwork_private_assets
+
+Columns:
+
+id: UUID
+
+artwork_id: UUID
+
+original_reference_path: TEXT
+
+working_file_paths: TEXT[]
+
+internal_notes: TEXT
+
+created_at: TIMESTAMPTZ
+
+updated_at: TIMESTAMPTZ
+
+Purpose:
+
+Stores private reference photographs and original artistic working materials.
+
+This table is administrator-only.
+
+Use it to manage:
+
+Original reference photographs.
+
+Working drawings.
+
+Private artistic notes.
+
+Unpublished supporting materials.
+
+Never expose this table or its paths to public visitors.
+
+Do not confuse an approved public comparison photograph with an original private reference photograph.
+
+The original and public comparison copies must be treated as separate assets.
+
+TABLE 5: social_links
+
+Columns:
+
+id: UUID
+
+profile_id: UUID
+
+platform: TEXT
+
+display_label: TEXT
+
+url: TEXT
+
+sort_order: INTEGER
+
+is_active: BOOLEAN
+
+created_at: TIMESTAMPTZ
+
+updated_at: TIMESTAMPTZ
+
+Purpose:
+
+Stores social media and professional links.
+
+The administrator should be able to manage the links from the dashboard.
+
+Only active links should appear publicly.
+
+TABLE 6: site_settings
+
+Columns:
+
+key: TEXT
+
+value: JSONB
+
+is_public: BOOLEAN
+
+description: TEXT
+
+updated_at: TIMESTAMPTZ
+
+Purpose:
+
+Stores configurable public website information and presentation settings.
+
+Use this table for public configuration where appropriate.
+
+Only display settings where is_public is true.
+
+The table currently has no seeded settings. Provide sensible frontend defaults and allow the administrator to create or edit settings.
+
+Do not assume that homepage settings already exist.
+
+TABLE 7: commission_enquiries
+
+Columns:
+
+id: UUID
+
+name: TEXT
+
+email: TEXT
+
+subject: TEXT
+
+message: TEXT
+
+enquiry_type: TEXT
+
+artwork_id: UUID
+
+status: TEXT
+
+created_at: TIMESTAMPTZ
+
+Allowed enquiry_type values:
+
+general
+
+commission
+
+Allowed status values:
+
+new
+
+in_progress
+
+responded
+
+closed
+
+Purpose:
+
+Stores enquiries and commission requests.
+
+Visitors may submit enquiries through the deployed Edge Function.
+
+The administrator may view, update the status of and delete enquiries.
+
+Visitors must never directly read this table or other visitors' messages.
+
+Do not insert enquiries directly using the browser Supabase table API.
+
+TABLE 8: artwork_views
+
+Columns:
+
+artwork_id: UUID
+
+view_count: BIGINT
+
+last_viewed_at: TIMESTAMPTZ
+
+Purpose:
+
+Stores aggregate artwork view statistics.
+
+Use the deployed Edge Function to record views.
+
+The frontend must never update this table directly.
+
+Do not collect visitor names, email addresses or browsing identities for the analytics feature.
+
+6. DATABASE RELATIONSHIPS
+
+Respect the existing foreign keys:
+
+profiles.id → auth.users.id
+
+artworks.profile_id → profiles.id
+
+artworks.category_id → categories.id
+
+artwork_private_assets.artwork_id → artworks.id
+
+social_links.profile_id → profiles.id
+
+commission_enquiries.artwork_id → artworks.id
+
+artwork_views.artwork_id → artworks.id
+
+The private-assets relationship is one-to-one with artworks.
+
+Use the actual relationship structure. Do not invent alternative foreign keys.
+
+Use explicit column selections rather than indiscriminate select('*') wherever practical.
+
+7. ROW LEVEL SECURITY AND ACCESS CONTROL
+
+RLS is already enabled on all eight application tables.
+
+The existing access model is:
+
+Public visitors
+
+May read:
+
+Public artist profile information.
+
+Active categories.
+
+Published artworks.
+
+Active social links.
+
+Public site settings.
+
+Public exhibition media.
+
+May not:
+
+Read draft or archived artwork.
+
+Read private reference assets.
+
+Read enquiries.
+
+Read private analytics.
+
+Upload, edit or delete artwork.
+
+Change website configuration.
+
+Visitors submit enquiries through the Edge Function only.
+
+Authenticated administrator
+
+The administrator account has this trusted claim:
+
+app_metadata.role = admin
+
+The administrator can:
+
+Read published and unpublished artworks.
+
+Manage artwork.
+
+Read active and inactive collections.
+
+Manage categories.
+
+Edit the artist profile.
+
+Manage social links.
+
+Manage site settings.
+
+Read and manage enquiries.
+
+View artwork statistics.
+
+Read private artwork assets.
+
+Upload and manage portfolio files.
+
+Important security requirements:
+
+Check the authenticated user's app_metadata.role for the admin interface.
+
+Do not treat user_metadata as proof of administrator status.
+
+Never allow users to assign themselves the admin role.
+
+Do not build a public administrator registration page.
+
+Do not rely only on frontend route protection. Supabase RLS is the actual security boundary.
+
+Never expose the service-role key.
+
+The administrator may need to sign out and sign in again to refresh the JWT after a permission change.
+
+8. STORAGE ARCHITECTURE
+
+Exactly three storage buckets already exist.
+
+Use their exact names.
+
+A. artwork-public
+
+Public bucket.
+
+Maximum file size: 20 MB.
+
+Accepted image types:
+
+JPEG
+
+PNG
+
+WebP
+
+AVIF
+
+Store:
+
+Finished drawings.
+
+Public exhibition photographs.
+
+Explicitly approved reference comparison images.
+
+Public display:
+
+Use Supabase Storage getPublicUrl() with a path stored in the database.
+
+B. artwork-private
+
+Private bucket.
+
+Maximum file size: 100 MB.
+
+Allowed backend MIME types include:
+
+JPEG
+
+PNG
+
+WebP
+
+AVIF
+
+PDF
+
+application/octet-stream
+
+Store:
+
+Original reference photographs.
+
+Private working drawings.
+
+Supporting documents.
+
+Unpublished artistic materials.
+
+Only the administrator can access this bucket.
+
+For administrator previews, use authenticated download or a short-lived signed URL.
+
+Never use getPublicUrl() for private files.
+
+Never expose private paths or signed URLs to the public gallery.
+
+C. site-assets
+
+Public bucket.
+
+Maximum file size: 10 MB.
+
+Accepted image types:
+
+JPEG
+
+PNG
+
+WebP
+
+AVIF
+
+Store:
+
+Artist avatar.
+
+Branding assets.
+
+Homepage images.
+
+Public website photography.
+
+Upload behaviour
+
+Create a user-friendly upload system.
+
+Include:
+
+File validation.
+
+Upload progress.
+
+Loading indicators.
+
+Success and failure messages.
+
+Image previews.
+
+Clear replace and remove controls.
+
+Sensible filenames and folder organisation.
+
+Suggested folder organisation:
+
+artwork-public/
+artworks/
+comparisons/
+
+artwork-private/
+references/
+working-files/
+
+site-assets/
+profile/
+branding/
+homepage/
+
+These are object paths inside the existing buckets, not new buckets.
+
+Comparison image approval workflow
+
+This is particularly important.
+
+When creating an artwork, show two separate upload controls:
+
+Finished artwork image.
+
+Private original reference photograph.
+
+A third optional control may be shown:
+
+Public comparison image.
+
+The original reference photograph must upload to artwork-private.
+
+A public comparison image must be deliberately selected and separately uploaded to artwork-public.
+
+Only after the administrator explicitly approves the comparison image should its public path be stored in comparison_image_path.
+
+Do not automatically publish every original reference photograph.
+
+If a comparison image is not approved, comparison_image_path must remain null.
+
+This distinction is essential to the artist's privacy and ownership of original reference materials.
+
+9. PUBLIC WEBSITE STRUCTURE
+
+Create the following public pages.
+
+PAGE 1: HOMEPAGE
+
+The homepage should create a strong first impression.
+
+Include:
+
+Navigation
+
+A sophisticated navigation system containing:
+
+Artist identity/logo.
+
+Home.
+
+Gallery.
+
+About.
+
+Journal.
+
+Contact.
+
+A discreet commission enquiry link.
+
+The navigation must work on desktop and mobile.
+
+Hero section
+
+Create a striking editorial hero.
+
+Use:
+
+A large featured artwork when one exists.
+
+Artist name: Alex Muraria.
+
+A short editable artistic statement.
+
+A clear Explore Gallery link.
+
+A subtle secondary About link.
+
+The hero must adapt when no hero image is available.
+
+Do not use fake artwork or invented photographs as if they belonged to the artist.
+
+A tasteful abstract paper or typographic fallback is preferable to fake portfolio work.
+
+Featured works
+
+Dynamically retrieve featured published artworks from Supabase.
+
+Show a curated selection with sophisticated image layouts.
+
+Each card should lead to its artwork detail page.
+
+When no artwork is available, create an elegant empty state informing the artist that the gallery is ready for its first uploads.
+
+Artist introduction
+
+Show the profile biography and artist statement from profiles.
+
+Selected collections
+
+Display active categories from Supabase.
+
+Artist journal preview
+
+Display a small number of journal entries.
+
+Contact call to action
+
+Encourage visitors to discuss commissions or contact the artist.
+
+Footer
+
+Include:
+
+Artist identity.
+
+Navigation.
+
+Active social links.
+
+Contact link.
+
+Copyright information.
+
+PAGE 2: ARTWORK GALLERY
+
+The gallery is the centre of the website.
+
+Design it as a premium digital exhibition.
+
+Features:
+
+Responsive artwork grid.
+
+Editorial masonry-inspired arrangements where appropriate.
+
+Large, high-quality images.
+
+Category filtering.
+
+Featured artwork treatment.
+
+Search by artwork title.
+
+Elegant hover interactions.
+
+Clear artwork titles.
+
+Artwork metadata.
+
+Responsive pagination or load-more behaviour if required.
+
+Retrieve only published artworks.
+
+Do not show draft or archived works.
+
+Do not display broken image placeholders without a fallback.
+
+Images must be optimised and loaded lazily where appropriate.
+
+Allow visitors to enter individual artwork pages.
+
+PAGE 3: INDIVIDUAL ARTWORK DETAILS
+
+Each artwork should have its own URL based on its slug.
+
+Example:
+
+/artwork/portrait-study
+
+Display:
+
+Main artwork image.
+
+Artwork title.
+
+Description.
+
+Medium.
+
+Dimensions.
+
+Year.
+
+Category.
+
+Artist information.
+
+Related works.
+
+Contact or commission enquiry link.
+
+The image should be presented as the main visual subject.
+
+Avoid unnecessary interface clutter.
+
+Interactive photograph-to-drawing comparison
+
+When comparison_image_path contains a valid approved public asset, show an elegant comparison interface.
+
+Recommended interaction:
+
+A draggable before-and-after slider.
+
+One side displays the approved reference photograph.
+
+The other side displays the finished drawing.
+
+Include:
+
+Accessible slider controls.
+
+Pointer and touch support.
+
+Keyboard support.
+
+Smooth movement.
+
+Clear Reference and Artwork labels.
+
+Responsive layout.
+
+A fallback side-by-side view on narrow screens if necessary.
+
+When comparison_image_path is null, do not show the comparison interface.
+
+Never attempt to retrieve the original private reference image for public display.
+
+PAGE 4: ABOUT THE ARTIST
+
+Create a refined artist profile page.
+
+Use the profile information from Supabase.
+
+Include:
+
+Artist portrait.
+
+Biography.
+
+Artistic statement.
+
+Creative approach.
+
+Selected work.
+
+Contact link.
+
+Active social links.
+
+Do not invent awards, education, exhibitions, professional memberships or career history.
+
+Allow missing information to appear as a designed empty state or be omitted gracefully.
+
+PAGE 5: ARTIST JOURNAL
+
+Create a dedicated artist journal.
+
+The existing backend DOES NOT currently contain a journal_entries table.
+
+Therefore:
+
+Do not invent a journal_entries table.
+
+Do not query a nonexistent journal table.
+
+Do not attempt to create database tables.
+
+Store the initial journal entries as local editable content in src/content/journal.ts.
+
+Design the journal page so its content structure can be connected to a future backend table without rebuilding the design.
+
+Possible journal topics:
+
+Artistic process.
+
+Sketchbook observations.
+
+Drawing techniques.
+
+Creative reflections.
+
+Artwork development.
+
+Studio practice.
+
+Do not invent personal experiences or claim the artist wrote something they have not supplied.
+
+Use clearly marked sample content only during development and make it easy to replace or remove.
+
+The initial admin dashboard does not need journal editing unless a later backend migration adds that feature.
+
+PAGE 6: CONTACT AND COMMISSION ENQUIRIES
+
+Create an elegant contact page.
+
+The form should contain:
+
+Name.
+
+Email.
+
+Subject.
+
+Enquiry type.
+
+Optional artwork reference.
+
+Message.
+
+Enquiry type options:
+
+General enquiry.
+
+Commission enquiry.
+
+Include a hidden honeypot input named website.
+
+Validate fields before submission.
+
+Use friendly error messages.
+
+Do not insert directly into commission_enquiries.
+
+Use the existing Edge Function.
+
+On success:
+
+Show a professional confirmation message.
+
+Clear the form.
+
+Do not expose internal database IDs unnecessarily.
+
+Protect the form from repeated submissions.
+
+10. EDGE FUNCTIONS — EXACT INTEGRATION
+
+Two Edge Functions are already deployed and active.
+
+Do not create replacements.
+
+FUNCTION 1: submit-enquiry
+
+Endpoint:
+
+https://cicktqzrynnjxmeofolx.supabase.co/functions/v1/submit-enquiry
+
+Call using:
+
+supabase.functions.invoke('submit-enquiry', {
+body: {
+name,
+email,
+subject,
+message,
+enquiry_type,
+artwork_id,
+website
+}
+})
+
+Field meanings:
+
+name: required text.
+
+email: required valid email.
+
+subject: optional.
+
+message: required, 10–10,000 characters.
+
+enquiry_type: general or commission.
+
+artwork_id: optional UUID of a published artwork.
+
+website: hidden honeypot field.
+
+Expected successful response:
+
+{
+"ok": true,
+"id": "..."
+}
+
+The function returns HTTP 201 on a successful submission.
+
+It validates input, checks published artwork references, applies a shared rate limit and stores the enquiry server-side.
+
+Do not expose or log the service-role key.
+
+Handle HTTP errors and network failures gracefully.
+
+FUNCTION 2: record-artwork-view
+
+Endpoint:
+
+https://cicktqzrynnjxmeofolx.supabase.co/functions/v1/record-artwork-view
+
+Call using:
+
+supabase.functions.invoke('record-artwork-view', {
+body: {
+artwork_id: artwork.id
+}
+})
+
+Expected response:
+
+{
+"ok": true,
+"counted": true
+}
+
+The function records a view only if the supplied artwork is published.
+
+It uses a protected database function to increment the aggregate counter.
+
+The frontend must not update artwork_views directly.
+
+Do not send visitor identity or email data.
+
+Do not repeatedly count every component render.
+
+Record a view when an artwork detail page has genuinely opened, and avoid repeated calls during rerenders.
+
+Both deployed Edge Functions currently have verify_jwt disabled because they implement public request validation and server-side processing themselves.
+
+They use the Supabase service-role credential internally. The frontend must never receive that credential.
+
+11. PRIVATE ADMINISTRATION DASHBOARD
+
+The administrator dashboard is a major part of this application.
+
+It must feel like a professional artist studio management system.
+
+It should be visually related to the public exhibition while being more functional.
+
+Use:
+
+/admin
+
+Create:
+
+/admin/login
+
+The dashboard must be accessible only to the authenticated administrator.
+
+Authentication
+
+Use Supabase Auth.
+
+Implement:
+
+Email/password sign-in.
+
+Session persistence.
+
+Sign-out.
+
+Auth state monitoring.
+
+Protected dashboard routes.
+
+Clear authentication error messages.
+
+Check:
+
+session.user.app_metadata?.role === 'admin'
+
+Do not use user_metadata to determine administrative permissions.
+
+Do not add a public registration page.
+
+A visitor who is not an administrator must not access the dashboard.
+
+Remember that frontend route protection is only a usability layer. Database RLS remains the real permission control.
+
+ADMIN DASHBOARD OVERVIEW
+
+Display:
+
+Total published artwork.
+
+Total draft artwork.
+
+Total categories.
+
+Total enquiries.
+
+New enquiries.
+
+Total recorded artwork views.
+
+Recently updated artworks.
+
+Most-viewed artwork.
+
+Fetch actual data from Supabase.
+
+Do not invent dashboard statistics.
+
+Show zero values and elegant empty states when data is empty.
+
+ARTWORK MANAGEMENT
+
+Create a professional artwork management interface.
+
+The administrator must be able to:
+
+Add artwork.
+
+Edit artwork.
+
+Upload finished artwork.
+
+Add private reference photographs.
+
+Add working files.
+
+Add internal notes.
+
+Select a category.
+
+Enter title and slug.
+
+Write descriptions.
+
+Enter medium.
+
+Enter dimensions.
+
+Enter year.
+
+Add alt text.
+
+Mark artwork as featured.
+
+Reorder works.
+
+Save drafts.
+
+Publish artwork.
+
+Archive artwork.
+
+Delete artwork.
+
+Use the exact existing artworks table.
+
+When publishing:
+
+Validate the required title and artwork image path.
+
+Set status to published.
+
+Set published_at to a current timestamp if this is the first publication.
+
+Preserve the original publication timestamp where appropriate when editing already-published work.
+
+When drafting:
+
+Set status to draft.
+
+Do not publish the artwork.
+
+CATEGORY MANAGEMENT
+
+Allow the administrator to:
+
+Create categories.
+
+Edit categories.
+
+Change descriptions.
+
+Upload category cover images.
+
+Reorder categories.
+
+Activate or deactivate categories.
+
+Delete categories where appropriate.
+
+Use the categories table.
+
+MEDIA MANAGER
+
+Create a clear media-management system.
+
+Separate:
+
+Public exhibition images.
+
+Approved comparison images.
+
+Private reference images.
+
+Working files.
+
+Website assets.
+
+Make privacy status clear in the interface.
+
+Never display a private file as a public image.
+
+ENQUIRIES MANAGER
+
+Create an inbox for commission and general enquiries.
+
+Display:
+
+Name.
+
+Email.
+
+Subject.
+
+Type.
+
+Related artwork.
+
+Message.
+
+Submission date.
+
+Current status.
+
+Allow status changes:
+
+New.
+
+In progress.
+
+Responded.
+
+Closed.
+
+Use commission_enquiries.
+
+Only the administrator may read these records.
+
+ANALYTICS DASHBOARD
+
+Use artwork_views.
+
+Display:
+
+Total artwork views.
+
+Most-viewed works.
+
+Comparative artwork popularity.
+
+Recently viewed artwork where last_viewed_at is available.
+
+Use a clean and understandable chart library where appropriate.
+
+Do not claim to measure unique visitors, demographic information, session duration or visitor journeys.
+
+The actual backend stores aggregate counters only.
+
+PROFILE EDITOR
+
+Allow the administrator to edit:
+
+Display name.
+
+Slug.
+
+Bio.
+
+Artist statement.
+
+Location.
+
+Avatar.
+
+Hero image.
+
+Use profiles.
+
+SOCIAL LINKS MANAGER
+
+Allow the administrator to create, edit, activate, deactivate, reorder and remove social links.
+
+Use social_links.
+
+SITE SETTINGS
+
+Create a simple settings interface based on site_settings.
+
+Allow the administrator to manage supported public settings.
+
+Do not assume the table contains pre-existing records.
+
+12. DATA FETCHING AND STATE MANAGEMENT
+
+Create a clean service layer.
+
+Suggested responsibilities:
+
+src/lib/artworks.ts
+
+Fetch published artwork.
+
+Fetch one artwork by slug.
+
+Fetch featured work.
+
+Create artwork.
+
+Update artwork.
+
+Publish artwork.
+
+Archive artwork.
+
+src/lib/storage.ts
+
+Upload public image.
+
+Upload private image.
+
+Upload approved comparison image.
+
+Upload website asset.
+
+Download private media for an authenticated administrator.
+
+Generate temporary signed previews for private assets.
+
+src/lib/enquiries.ts
+
+Invoke submit-enquiry.
+
+Handle validation and errors.
+
+src/lib/analytics.ts
+
+Invoke record-artwork-view.
+
+Retrieve aggregate analytics for the administrator.
+
+src/lib/auth.ts
+
+Authenticate administrator.
+
+Monitor session.
+
+Check app_metadata role.
+
+Sign out.
+
+Use loading states, error states, empty states and success messages throughout.
+
+Do not present a successful operation until Supabase has actually returned success.
+
+Handle missing network connections.
+
+Avoid unnecessary duplicate database requests.
+
+Use React state carefully and avoid unnecessary rerenders.
+
+13. DATA ACCURACY AND EMPTY STATES
+
+The backend currently has:
+
+One artist profile.
+
+Zero artwork records.
+
+Zero category records.
+
+Zero artwork views.
+
+No seeded site settings.
+
+No seeded social links.
+
+No journal table.
+
+This is intentional.
+
+Do not insert fictional artwork.
+
+Do not create fake artwork titles or statistics.
+
+Do not represent sample photographs as genuine Alex Muraria artworks.
+
+Create polished empty states.
+
+For example:
+
+"Your exhibition is ready for its first artwork."
+
+Provide a clear administrator action to add the first artwork.
+
+Use the actual profile already created.
+
+14. RESPONSIVENESS
+
+Design for:
+
+Desktop.
+
+Laptop.
+
+Tablet.
+
+Mobile.
+
+The gallery must remain visually strong at every size.
+
+The admin dashboard should have:
+
+Responsive sidebar.
+
+Mobile navigation.
+
+Usable upload controls.
+
+Readable tables.
+
+Responsive forms.
+
+Touch-friendly controls.
+
+No horizontal overflow.
+
+No clipped navigation.
+
+No broken image comparison controls.
+
+15. ACCESSIBILITY
+
+Implement:
+
+Semantic HTML.
+
+Keyboard-accessible navigation.
+
+Accessible labels.
+
+Appropriate image alt text.
+
+Visible focus states.
+
+Sufficient colour contrast.
+
+Keyboard-accessible comparison slider.
+
+Form error announcements.
+
+Reduced-motion support.
+
+Use meaningful button labels.
+
+Do not rely on colour alone to convey status.
+
+16. SEO AND PERFORMANCE
+
+Implement:
+
+Page-specific titles.
+
+Meta descriptions.
+
+Open Graph metadata.
+
+Clean artwork URLs.
+
+Descriptive image alt text.
+
+Lazy loading.
+
+Responsive image sizing.
+
+Sensible loading priorities.
+
+Optimised CSS and JavaScript.
+
+Stable layouts while images load.
+
+Avoid unnecessary dependencies.
+
+17. FUNCTIONAL TESTING REQUIREMENTS
+
+Before declaring the application complete, test the following:
+
+Public website
+
+Homepage loads.
+
+Artist profile loads from Supabase.
+
+Published artwork appears in gallery.
+
+Draft artwork does not appear publicly.
+
+Active categories appear.
+
+Inactive categories do not appear.
+
+Artwork detail pages work.
+
+Comparison appears only when an approved path exists.
+
+Public images load from the correct bucket.
+
+Social links display only when active.
+
+Enquiries
+
+Valid enquiry submits successfully.
+
+Invalid email is rejected.
+
+Short message is rejected.
+
+Invalid artwork reference is rejected.
+
+Successful submission displays confirmation.
+
+Enquiry does not get inserted through direct public table access.
+
+Administrator
+
+Correct administrator can sign in.
+
+Non-admin cannot enter dashboard.
+
+Administrator can list draft artwork.
+
+Administrator can list inactive categories.
+
+Administrator can create artwork.
+
+Administrator can upload public artwork.
+
+Administrator can upload private references.
+
+Administrator can approve comparison images.
+
+Administrator can manage enquiries.
+
+Administrator can view artwork statistics.
+
+Administrator can edit the artist profile.
+
+Administrator can sign out.
+
+Privacy
+
+Draft artwork stays private.
+
+Private original reference images remain inaccessible to public visitors.
+
+Enquiries are not publicly readable.
+
+Service-role credentials never appear in browser code.
+
+Public comparison images are separately approved.
+
+Direct access to private storage is rejected for anonymous visitors.
+
+Do not claim tests have passed unless they have actually been performed.
+
+18. IMPLEMENTATION RULES
+
+These instructions are mandatory.
+
+Build the complete website, not a static mockup.
+
+Connect every relevant page to the existing Supabase backend.
+
+Use the exact table and column names supplied in this prompt.
+
+Use the exact storage bucket names supplied in this prompt.
+
+Use the two existing Edge Functions.
+
+Never invent additional backend resources.
+
+Never expose server-side credentials.
+
+Do not bypass Row Level Security.
+
+Do not use fake database results to simulate successful integrations.
+
+Do not invent artist biography or artwork.
+
+Do not automatically publish reference photographs.
+
+Do not create a journal database table.
+
+Keep the frontend code modular and maintainable.
+
+Make all navigation and interface controls functional.
+
+Use real error handling.
+
+Preserve the creative direction throughout the entire application.
+
+When something is unavailable, implement a polished empty state rather than pretending the data exists.
+
+If a feature genuinely requires a backend change, explain the dependency rather than changing the database schema yourself.
+
+19. FINAL DELIVERABLE
+
+Produce a complete, working React and TypeScript application that includes:
+
+Premium public homepage.
+
+Immersive artwork gallery.
+
+Artwork detail pages.
+
+Interactive reference-to-drawing comparison.
+
+Artist profile.
+
+Artist journal using local editable content.
+
+Contact and commission form.
+
+Secure administrator authentication.
+
+Full artwork management.
+
+Category management.
+
+Media management.
+
+Private reference-file management.
+
+Enquiries inbox.
+
+Basic analytics.
+
+Profile and social-link editing.
+
+Site settings.
+
+Responsive and accessible design.
+
+Real Supabase integration.
+
+The finished product must look and feel like a premium independent artist's digital exhibition.
+
+The artistic experience is the priority. The administration system must make managing that experience straightforward and reliable.
+
+Do not stop after producing a homepage mockup. Build the actual multi-page application, connect the existing backend and implement the working interactions.
+
+Begin by establishing the project structure and Supabase connection, then build the public exhibition, followed by the private administration dashboard. Keep the exact backend contract intact throughout development.
