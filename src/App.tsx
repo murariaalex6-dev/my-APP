@@ -11,6 +11,7 @@ import { VideoLogo } from './components/ui/VideoLogo';
 import { LUXURY_EASE } from './components/motion/MotionPrimitives';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
+import { ToastProvider } from './components/ui/ToastProvider';
 import { Home } from './pages/Home';
 import { Gallery } from './pages/Gallery';
 import { ArtworkDetail } from './pages/ArtworkDetail';
@@ -65,7 +66,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <OfflineIndicator />
+      <ToastProvider>
+        <OfflineIndicator />
       {/* Initial Exhibition Circular Video Logo Curtain */}
       <AnimatePresence>
         {showIntro && (
@@ -106,7 +108,13 @@ export default function App() {
           >
             <Route
               path="/"
-              element={<Home profile={profile} siteSettings={siteSettings} />}
+              element={
+                <Home
+                  profile={profile}
+                  siteSettings={siteSettings}
+                  introActive={showIntro}
+                />
+              }
             />
             <Route path="/gallery" element={<Gallery />} />
             <Route
@@ -136,6 +144,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </ToastProvider>
     </MotionConfig>
   );
 }

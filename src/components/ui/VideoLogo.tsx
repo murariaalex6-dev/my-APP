@@ -31,7 +31,7 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const reduced = useReducedMotion();
 
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(autoPlay && !reduced);
   const [ended, setEnded] = useState(false);
 
@@ -54,25 +54,14 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
     let cancelled = false;
     const startPlayback = async () => {
       try {
-        // Attempt unmuted autoplay first so audio plays immediately when permitted
-        vid.muted = false;
+        vid.muted = true;
         await vid.play();
         if (!cancelled) {
-          setMuted(false);
+          setMuted(true);
           setPlaying(true);
         }
       } catch {
-        // Browser policy blocked unmuted autoplay; start muted cleanly and offer 1-tap unmute
-        try {
-          vid.muted = true;
-          await vid.play();
-          if (!cancelled) {
-            setMuted(true);
-            setPlaying(true);
-          }
-        } catch {
-          if (!cancelled) setPlaying(false);
-        }
+        if (!cancelled) setPlaying(false);
       }
     };
 
@@ -87,17 +76,11 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
     if (!vid) return;
     setEnded(false);
     vid.currentTime = 0;
-    // User gesture allows unmuted audio playback
-    vid.muted = false;
-    setMuted(false);
+    vid.muted = muted;
     vid
       .play()
       .then(() => setPlaying(true))
-      .catch(() => {
-        vid.muted = true;
-        setMuted(true);
-        vid.play().then(() => setPlaying(true)).catch(() => {});
-      });
+      .catch(() => {});
   };
 
   const togglePlay = () => {
@@ -106,11 +89,7 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
     if (vid.paused) {
       if (ended) vid.currentTime = 0;
       setEnded(false);
-      // Enable audio when user clicks play
-      if (vid.muted) {
-        vid.muted = false;
-        setMuted(false);
-      }
+      vid.muted = muted;
       vid.play().then(() => setPlaying(true)).catch(() => {});
     } else {
       vid.pause();

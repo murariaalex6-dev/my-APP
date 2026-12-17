@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Maximize2, Share2 } from 'lucide-react';
 import type { Artwork, Profile } from '../types/database';
 import { fetchPublishedArtworkBySlug, fetchPublishedArtworks } from '../lib/artworks';
 import { recordArtworkView } from '../lib/analytics';
@@ -9,8 +9,15 @@ import { ExhibitionLoader } from '../components/ui/ExhibitionLoader';
 import { ArtworkImage } from '../components/ui/ArtworkImage';
 import { BeforeAfterComparison } from '../components/comparison/BeforeAfterComparison';
 import { ArtworkCard } from '../components/gallery/ArtworkCard';
+import { ArtworkZoomLightbox } from '../components/gallery/ArtworkZoomLightbox';
 import { PageMeta } from '../components/ui/PageMeta';
-import { GlassSpotlight, MagneticWrapper } from '../components/motion/MotionPrimitives';
+import { useToast } from '../components/ui/ToastProvider';
+import {
+  GlassSpotlight,
+  GraphiteStrokeDivider,
+  MagneticWrapper,
+  SplitTextReveal,
+} from '../components/motion/MotionPrimitives';
 
 interface ArtworkDetailProps {
   profile: Profile | null;
@@ -18,6 +25,7 @@ interface ArtworkDetailProps {
 
 export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
   const { slug } = useParams<{ slug: string }>();
+  const { notify } = useToast();
   const [artwork, setArtwork] = useState<Artwork | null>(null);
   const [related, setRelated] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,14 +69,23 @@ export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
     };
   }, [slug]);
 
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxOpen]);
+  const handleCopyShareLink = async () => {
+    if (!artwork) return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      notify({
+        tone: 'success',
+        title: 'Exhibition link copied',
+        description: `Ready to share "${artwork.title}".`,
+      });
+    } catch {
+      notify({
+        tone: 'info',
+        title: 'Share this artwork',
+        description: 'Copy the URL from your browser address bar to share.',
+      });
+    }
+  };
 
   if (loading) {
     return (
@@ -128,29 +145,47 @@ export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
           </Link>
         </div>
 
-        {/* Main Exhibition Plate + Accession Metadata */}
+        {/* Sticky Storytelling Layout: Pinned Artwork Plate + Scrollable Story & Specs */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 lg:sticky lg:top-24">
             <GlassSpotlight className="p-3 sm:p-5">
-              <ArtworkImage
-                src={artworkUrl}
-                alt={artwork.alt_text || artwork.title}
-                title={artwork.title}
-                priority
-                aspectClassName="aspect-[4/4.5]"
-                imgClassName="object-contain w-full h-full bg-white"
-              />
-              {artworkUrl && (
+              <div
+                onClick={() => artworkUrl && setLightboxOpen(true)}
+                className={artworkUrl ? 'cursor-zoom-in' : undefined}
+              >
+                <ArtworkImage
+                  src={artworkUrl}
+                  alt={artwork.alt_text || artwork.title}
+                  title={artwork.title}
+                  priority
+                  aspectClassName="aspect-[4/4.5]"
+                  imgClassName="object-contain w-full h-full bg-white"
+                />
+              </div>
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+                {artworkUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="Inspect artwork full size with zoom and pan"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52607D] hover:text-[#245BFF] transition-colors cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Inspect &amp; Zoom</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  aria-label="Inspect artwork full size"
-                  className="mt-3.5 inline-flex items-center gap-1.5 text-xs text-[#52607D] hover:text-[#245BFF] transition-colors cursor-pointer"
+                  onClick={handleCopyShareLink}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52607D] hover:text-[#245BFF] transition-colors cursor-pointer"
                 >
-                  <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Inspect Full Frame</span>
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Copy Share Link</span>
                 </button>
-              )}
+              </div>
             </GlassSpotlight>
           </div>
 
@@ -162,9 +197,11 @@ export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
                     {artwork.category.name}
                   </p>
                 )}
-                <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#101D40] headline-balance">
-                  {artwork.title}
-                </h1>
+                <SplitTextReveal
+                  as="h1"
+                  text={artwork.title}
+                  className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#101D40] headline-balance"
+                />
                 <p className="text-sm text-[#52607D]">
                   By {profile?.display_name || 'Alex Muraria'}
                 </p>
@@ -207,7 +244,7 @@ export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
                 <MagneticWrapper className="w-full">
                   <Link
                     to={`/contact?type=commission&artwork=${artwork.id}`}
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#245BFF] hover:bg-[#1B49D8] text-white shadow-[0_12px_28px_-8px_rgba(36,91,255,0.5)] transition-all text-sm font-semibold rounded-xl"
+                    className="soft-light-sweep w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#245BFF] hover:bg-[#1B49D8] text-white shadow-[0_12px_28px_-8px_rgba(36,91,255,0.5)] transition-all text-sm font-semibold rounded-xl"
                   >
                     <span>Enquire About This Work</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -221,7 +258,7 @@ export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
           </div>
         </div>
 
-        {/* Approved Photograph-to-Drawing Comparison */}
+        {/* Approved Photograph-to-Drawing Comparison with Animated Sketch-to-Art Wipe */}
         {artworkUrl && comparisonUrl && (
           <BeforeAfterComparison
             artworkUrl={artworkUrl}
@@ -233,50 +270,38 @@ export const ArtworkDetail: React.FC<ArtworkDetailProps> = ({ profile }) => {
 
         {/* Related Works */}
         {related.length > 0 && (
-          <section className="border-t border-[#245BFF]/12 pt-14 mt-16">
-            <div className="flex items-end justify-between mb-8">
-              <h2 className="font-display text-3xl font-semibold text-[#101D40]">
-                Related Works
-              </h2>
-              <Link to="/gallery" className="text-sm font-semibold text-[#245BFF] hover:underline">
-                View All &rarr;
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {related.map((item) => (
-                <ArtworkCard key={item.id} artwork={item} />
-              ))}
-            </div>
-          </section>
+          <>
+            <GraphiteStrokeDivider className="mt-16" />
+            <section className="pt-14">
+              <div className="flex items-end justify-between mb-8">
+                <SplitTextReveal
+                  text="Related Works"
+                  className="font-display text-3xl font-semibold text-[#101D40]"
+                />
+                <Link to="/gallery" className="text-sm font-semibold text-[#245BFF] hover:underline">
+                  View All &rarr;
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {related.map((item) => (
+                  <ArtworkCard key={item.id} artwork={item} />
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </article>
 
-      {/* Fullscreen Frosted White Gallery Lightbox */}
-      {lightboxOpen && artworkUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={artwork.title}
-          className="fixed inset-0 z-50 bg-white/92 backdrop-blur-2xl flex flex-col items-center justify-center p-4 sm:p-8"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close full-frame view"
-            className="absolute top-5 right-5 w-11 h-11 rounded-xl bg-white hover:bg-[#DCE8FF] border border-[#245BFF]/20 text-[#101D40] flex items-center justify-center cursor-pointer shadow-sm"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <img
-            src={artworkUrl}
-            alt={artwork.alt_text || artwork.title}
-            referrerPolicy="no-referrer"
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-full object-contain rounded-xl shadow-[0_24px_70px_rgba(16,29,64,0.18)]"
-          />
-          <p className="mt-4 text-sm text-[#101D40] font-display font-medium">{artwork.title}</p>
-        </div>
+      {/* Interactive Zoom & Pan Frosted Gallery Lightbox */}
+      {artworkUrl && (
+        <ArtworkZoomLightbox
+          open={lightboxOpen}
+          onClose={() => setLightboxOpen(false)}
+          src={artworkUrl}
+          alt={artwork.alt_text || artwork.title}
+          title={artwork.title}
+          medium={artwork.medium}
+        />
       )}
     </>
   );

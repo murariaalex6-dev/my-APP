@@ -5,6 +5,7 @@ import { Menu, X } from 'lucide-react';
 import { STATIC_LOGO_SRC } from '../ui/VideoLogo';
 import { MagneticWrapper, LUXURY_EASE } from '../motion/MotionPrimitives';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { QuickAdminLogin } from '../admin/QuickAdminLogin';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home' },
@@ -145,6 +146,7 @@ export const Header: React.FC = () => {
                 Enquire
               </Link>
               <PWAInstallButton variant="glass" className="w-full min-h-[44px] justify-center" />
+              <QuickAdminLogin className="w-full min-h-[44px] justify-center" />
             </div>
           </motion.div>
         )}

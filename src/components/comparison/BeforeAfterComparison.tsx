@@ -1,7 +1,8 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { Columns2, MoveHorizontal } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Columns2, MoveHorizontal, Play } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
 import { ExhibitionLoader } from '../ui/ExhibitionLoader';
-import { GlassSpotlight } from '../motion/MotionPrimitives';
+import { GlassSpotlight, SplitTextReveal } from '../motion/MotionPrimitives';
 
 interface BeforeAfterComparisonProps {
   artworkUrl: string;
@@ -16,11 +17,90 @@ export const BeforeAfterComparison: React.FC<BeforeAfterComparisonProps> = ({
   artworkAlt,
   title,
 }) => {
+  const reduced = useReducedMotion();
   const [position, setPosition] = useState(50);
   const [viewMode, setViewMode] = useState<'slider' | 'split'>('slider');
   const [loadedCount, setLoadedCount] = useState(0);
+  const [sweeping, setSweeping] = useState(false);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
+  const sweepRafRef = useRef<number | null>(null);
+  const hasAutoPlayedRef = useRef(false);
+
+  const stopSweep = useCallback(() => {
+    if (sweepRafRef.current !== null) {
+      cancelAnimationFrame(sweepRafRef.current);
+      sweepRafRef.current = null;
+    }
+    setSweeping(false);
+  }, []);
+
+  const runSketchToArtWipe = useCallback(() => {
+    if (reduced) return;
+    stopSweep();
+    setViewMode('slider');
+    setSweeping(true);
+
+    const duration = 2200;
+    const start = performance.now();
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const frame = (now: number) => {
+      const elapsed = now - start;
+      const progress = Math.min(1, elapsed / duration);
+
+      // Phase 1 (0 -> 0.5): sweep 50% -> 88% (reference reveal) -> Phase 2 (0.5 -> 1): sweep 88% -> 18% -> settle 50%
+      let nextPos = 50;
+      if (progress < 0.45) {
+        const t = easeInOutCubic(progress / 0.45);
+        nextPos = 15 + t * 72; // 15% -> 87%
+      } else {
+        const t = easeInOutCubic((progress - 0.45) / 0.55);
+        nextPos = 87 - t * 37; // 87% -> 50%
+      }
+
+      setPosition(Math.round(nextPos * 10) / 10);
+
+      if (progress < 1) {
+        sweepRafRef.current = requestAnimationFrame(frame);
+      } else {
+        sweepRafRef.current = null;
+        setPosition(50);
+        setSweeping(false);
+      }
+    };
+
+    sweepRafRef.current = requestAnimationFrame(frame);
+  }, [reduced, stopSweep]);
+
+  useEffect(() => {
+    return () => stopSweep();
+  }, [stopSweep]);
+
+  // Auto-play the sketch-to-finished-art wipe once when both images load and section enters view
+  useEffect(() => {
+    if (reduced || loadedCount < 2 || hasAutoPlayedRef.current) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAutoPlayedRef.current) {
+          hasAutoPlayedRef.current = true;
+          runSketchToArtWipe();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loadedCount, reduced, runSketchToArtWipe]);
 
   const updateFromClientX = useCallback((clientX: number) => {
     const el = containerRef.current;
@@ -32,6 +112,7 @@ export const BeforeAfterComparison: React.FC<BeforeAfterComparisonProps> = ({
   }, []);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    stopSweep();
     draggingRef.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
     updateFromClientX(e.clientX);
@@ -54,6 +135,7 @@ export const BeforeAfterComparison: React.FC<BeforeAfterComparisonProps> = ({
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    stopSweep();
     const step = e.shiftKey ? 10 : 2;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -76,6 +158,7 @@ export const BeforeAfterComparison: React.FC<BeforeAfterComparisonProps> = ({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="comparison-heading"
       className="border-t border-[#245BFF]/12 pt-14 mt-16"
     >
@@ -84,39 +167,57 @@ export const BeforeAfterComparison: React.FC<BeforeAfterComparisonProps> = ({
           <p className="text-xs uppercase tracking-[0.18em] text-[#245BFF] font-semibold">
             Study &amp; Process
           </p>
-          <h2
-            id="comparison-heading"
+          <SplitTextReveal
+            text="Reference to Finished Drawing"
             className="font-display text-2xl sm:text-3xl font-semibold text-[#101D40] mt-1"
-          >
+          />
+          <span id="comparison-heading" className="sr-only">
             Reference to Finished Drawing
-          </h2>
+          </span>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 glass-panel-subtle rounded-xl self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setViewMode('slider')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-              viewMode === 'slider'
-                ? 'bg-[#245BFF] text-white shadow-[0_4px_14px_rgba(36,91,255,0.3)]'
-                : 'text-[#52607D] hover:text-[#101D40]'
-            }`}
-          >
-            <MoveHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Slider</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('split')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-              viewMode === 'split'
-                ? 'bg-[#245BFF] text-white shadow-[0_4px_14px_rgba(36,91,255,0.3)]'
-                : 'text-[#52607D] hover:text-[#101D40]'
-            }`}
-          >
-            <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Side by Side</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {!reduced && (
+            <button
+              type="button"
+              onClick={runSketchToArtWipe}
+              disabled={sweeping || loadedCount < 2}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 glass-panel-subtle hover:border-[#245BFF]/35 disabled:opacity-50 text-xs font-medium text-[#101D40] hover:text-[#245BFF] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Play className="w-3.5 h-3.5 text-[#245BFF]" aria-hidden="true" />
+              <span>{sweeping ? 'Revealing...' : 'Play Wipe'}</span>
+            </button>
+          )}
+
+          <div className="inline-flex items-center gap-1 p-1 glass-panel-subtle rounded-xl">
+            <button
+              type="button"
+              onClick={() => setViewMode('slider')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                viewMode === 'slider'
+                  ? 'bg-[#245BFF] text-white shadow-[0_4px_14px_rgba(36,91,255,0.3)]'
+                  : 'text-[#52607D] hover:text-[#101D40]'
+              }`}
+            >
+              <MoveHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Slider</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopSweep();
+                setViewMode('split');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                viewMode === 'split'
+                  ? 'bg-[#245BFF] text-white shadow-[0_4px_14px_rgba(36,91,255,0.3)]'
+                  : 'text-[#52607D] hover:text-[#101D40]'
+              }`}
+            >
+              <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Side by Side</span>
+            </button>
+          </div>
         </div>
       </div>
 

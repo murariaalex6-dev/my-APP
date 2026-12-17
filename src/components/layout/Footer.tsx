@@ -4,6 +4,8 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Profile, SocialLink } from '../../types/database';
 import { STATIC_LOGO_SRC } from '../ui/VideoLogo';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { useCurrentYear } from '../../hooks/useCurrentYear';
+import { QuickAdminLogin } from '../admin/QuickAdminLogin';
 
 interface FooterProps {
   profile: Profile | null;
@@ -11,7 +13,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
-  const year = new Date().getFullYear();
+  const year = useCurrentYear();
   const displayName = profile?.display_name || 'Alex Muraria';
 
   return (
@@ -108,12 +110,10 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#52607D]">
-          <p>
+          <p className="tabular-nums">
             &copy; {year} {displayName} (Alex Arts). All original drawings and exhibition materials reserved.
           </p>
-          <Link to="/admin" className="hover:text-[#245BFF] transition-colors">
-            Artist Studio Portal
-          </Link>
+          <QuickAdminLogin />
         </div>
       </div>
     </footer>

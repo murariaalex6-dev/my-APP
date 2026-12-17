@@ -121,6 +121,54 @@ body {
   opacity: 1;
 }
 
+/* Pale-Ice & Pure White Skeleton Shimmer for Loading Artwork Plates */
+@keyframes exhibition-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    110deg,
+    #F4F8FF 22%,
+    #DCE8FF 48%,
+    #F4F8FF 74%
+  );
+  background-size: 220% 100%;
+  animation: exhibition-shimmer 1.7s ease-in-out infinite;
+}
+
+/* Soft Diagonal Light Sweep for Luxury Glass Cards & Primary Actions */
+.soft-light-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.soft-light-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.48) 48%,
+    rgba(220, 232, 255, 0.25) 54%,
+    transparent 70%
+  );
+  transform: translateX(-135%);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.soft-light-sweep:hover::after {
+  transform: translateX(135%);
+}
+
 /* Ultra-subtle gallery coordinate grid */
 .spatial-grid {
   background-image:

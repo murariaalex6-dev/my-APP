@@ -6,9 +6,11 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { STATIC_LOGO_SRC } from '../components/ui/VideoLogo';
 import { PageMeta } from '../components/ui/PageMeta';
 import { GlassSpotlight, MagneticWrapper } from '../components/motion/MotionPrimitives';
+import { useCurrentYear } from '../hooks/useCurrentYear';
 
 export const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
+  const year = useCurrentYear();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -110,7 +112,7 @@ export const AdminLogin: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="studio@alexmuraria.com"
-                className="w-full px-3.5 py-2.5 bg-white border border-[#245BFF]/16 rounded-xl text-sm text-[#171C2B] placeholder:text-[#94A3B8] focus:border-[#245BFF]"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#245BFF]/16 rounded-xl text-base sm:text-sm text-[#171C2B] placeholder:text-[#94A3B8] focus:border-[#245BFF]"
               />
             </div>
 
@@ -129,7 +131,7 @@ export const AdminLogin: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter administrator password"
-                className="w-full px-3.5 py-2.5 bg-white border border-[#245BFF]/16 rounded-xl text-sm text-[#171C2B] placeholder:text-[#94A3B8] focus:border-[#245BFF]"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#245BFF]/16 rounded-xl text-base sm:text-sm text-[#171C2B] placeholder:text-[#94A3B8] focus:border-[#245BFF]"
               />
             </div>
 
@@ -151,8 +153,8 @@ export const AdminLogin: React.FC = () => {
         </GlassSpotlight>
       </main>
 
-      <div className="text-center text-xs text-[#52607D]">
-        Alex Muraria (Alex Arts) &middot; Digital Exhibition Studio
+      <div className="text-center text-xs text-[#52607D] tabular-nums">
+        &copy; {year} Alex Muraria (Alex Arts) &middot; Digital Exhibition Studio
       </div>
     </div>
   );

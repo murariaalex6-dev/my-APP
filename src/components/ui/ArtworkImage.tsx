@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
-import { ExhibitionLoader } from './ExhibitionLoader';
+import { LUXURY_EASE } from '../motion/MotionPrimitives';
 
 interface ArtworkImageProps {
   src: string | null | undefined;
@@ -21,8 +22,14 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   priority = false,
   aspectClassName = 'aspect-[4/5]',
 }) => {
+  const reduced = useReducedMotion();
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+    setErrored(false);
+  }, [src]);
 
   if (!src || errored) {
     return (
@@ -39,27 +46,54 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#F7FAFF] rounded-xl ${aspectClassName} ${className}`}>
+    <div
+      className={`relative overflow-hidden bg-[#F4F8FF] rounded-xl ${aspectClassName} ${className}`}
+    >
       {!loaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/90 z-10">
-          <ExhibitionLoader mode="compact" size="sm" label="" />
-        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-10 skeleton-shimmer"
+        />
       )}
-      <img
-        src={src}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        loading={priority ? 'eager' : 'lazy'}
-        decoding={priority ? 'sync' : 'async'}
-        onLoad={() => setLoaded(true)}
-        onError={() => {
-          setLoaded(true);
-          setErrored(true);
-        }}
-        className={`${imgClassName} transition-opacity duration-500 ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+
+      <motion.div
+        initial={
+          reduced
+            ? false
+            : {
+                clipPath: 'inset(7% 0% 0% 0% round 12px)',
+                scale: 1.045,
+                opacity: 0,
+                filter: 'blur(4px)',
+              }
+        }
+        animate={
+          loaded
+            ? {
+                clipPath: 'inset(0% 0% 0% 0% round 12px)',
+                scale: 1,
+                opacity: 1,
+                filter: 'blur(0px)',
+              }
+            : undefined
+        }
+        transition={{ duration: 0.72, ease: LUXURY_EASE }}
+        className="w-full h-full will-change-transform"
+      >
+        <img
+          src={src}
+          alt={alt}
+          referrerPolicy="no-referrer"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            setLoaded(true);
+            setErrored(true);
+          }}
+          className={imgClassName}
+        />
+      </motion.div>
     </div>
   );
 };

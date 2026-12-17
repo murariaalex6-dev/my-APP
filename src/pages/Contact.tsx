@@ -5,7 +5,11 @@ import type { Artwork, EnquiryType, Profile, SocialLink } from '../types/databas
 import { fetchPublishedArtworks } from '../lib/artworks';
 import { EnquiryForm } from '../components/forms/EnquiryForm';
 import { PageMeta } from '../components/ui/PageMeta';
-import { GlassSpotlight, KineticReveal } from '../components/motion/MotionPrimitives';
+import {
+  GlassSpotlight,
+  KineticReveal,
+  SplitTextReveal,
+} from '../components/motion/MotionPrimitives';
 
 interface ContactProps {
   profile: Profile | null;
@@ -40,11 +44,11 @@ export const Contact: React.FC<ContactProps> = ({ profile, socialLinks }) => {
               Studio Correspondence
             </p>
           </KineticReveal>
-          <KineticReveal delay={0.08}>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#101D40]">
-              Contact &amp; Commissions
-            </h1>
-          </KineticReveal>
+          <SplitTextReveal
+            as="h1"
+            text="Contact & Commissions"
+            className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#101D40]"
+          />
         </header>
 
         <div className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">

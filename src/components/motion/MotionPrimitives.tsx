@@ -11,18 +11,20 @@ import {
 export const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Cursor-reactive white frosted glass surface with soft pale-blue radial reflection.
- * Tracks pointer coordinates directly via CSS custom properties for smooth 60fps feedback.
+ * Cursor-reactive white frosted glass surface with soft pale-blue radial reflection
+ * and a delicate diagonal light sweep on hover.
  */
 interface GlassSpotlightProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   variant?: 'panel' | 'subtle';
+  lightSweep?: boolean;
 }
 
 export const GlassSpotlight: React.FC<GlassSpotlightProps> = ({
   children,
   className = '',
   variant = 'panel',
+  lightSweep = true,
   onMouseMove,
   ...rest
 }) => {
@@ -44,7 +46,9 @@ export const GlassSpotlight: React.FC<GlassSpotlightProps> = ({
       onMouseMove={handleMouseMove}
       className={`${
         variant === 'panel' ? 'glass-panel' : 'glass-panel-subtle'
-      } glass-spotlight rounded-2xl transition-colors duration-300 hover:border-[#245BFF]/30 ${className}`}
+      } glass-spotlight ${
+        lightSweep ? 'soft-light-sweep' : ''
+      } rounded-2xl transition-colors duration-300 hover:border-[#245BFF]/30 ${className}`}
       {...rest}
     >
       <div className="relative z-10 h-full">{children}</div>
@@ -98,7 +102,7 @@ export const MagneticWrapper: React.FC<MagneticWrapperProps> = ({
 };
 
 /**
- * Kinetic masked reveal container for headlines and exhibition statements.
+ * Kinetic blur-to-focus reveal container for headlines and exhibition statements.
  */
 interface KineticRevealProps {
   children: React.ReactNode;
@@ -119,13 +123,105 @@ export const KineticReveal: React.FC<KineticRevealProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18, filter: 'blur(5px)' }}
+      initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      transition={{ duration: 0.7, delay, ease: LUXURY_EASE }}
+      transition={{ duration: 0.72, delay, ease: LUXURY_EASE }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+};
+
+/**
+ * Split-text masked word reveal for exhibition headlines and section titles.
+ */
+interface SplitTextRevealProps {
+  text: string;
+  className?: string;
+  delay?: number;
+  as?: 'h1' | 'h2' | 'h3' | 'p' | 'span';
+}
+
+export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
+  text,
+  className = '',
+  delay = 0,
+  as = 'h2',
+}) => {
+  const reduced = useReducedMotion();
+  const Tag = as;
+  const words = text.split(' ');
+
+  if (reduced) {
+    return <Tag className={className}>{text}</Tag>;
+  }
+
+  return (
+    <Tag className={className}>
+      {words.map((word, idx) => (
+        <span
+          key={`${word}-${idx}`}
+          className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0"
+        >
+          <motion.span
+            initial={{ y: '105%', opacity: 0, filter: 'blur(4px)' }}
+            whileInView={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{
+              duration: 0.56,
+              delay: delay + idx * 0.045,
+              ease: LUXURY_EASE,
+            }}
+            className="inline-block"
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </Tag>
+  );
+};
+
+/**
+ * Hand-drawn electric cobalt SVG graphite stroke divider that sketches across on scroll.
+ */
+export const GraphiteStrokeDivider: React.FC<{ className?: string }> = ({
+  className = '',
+}) => {
+  const reduced = useReducedMotion();
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 ${className}`}
+    >
+      <svg
+        viewBox="0 0 1200 18"
+        fill="none"
+        preserveAspectRatio="none"
+        className="w-full h-[10px] overflow-visible"
+      >
+        <defs>
+          <linearGradient id="graphite-stroke-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(36,91,255,0.06)" />
+            <stop offset="28%" stopColor="rgba(36,91,255,0.34)" />
+            <stop offset="68%" stopColor="rgba(117,84,232,0.22)" />
+            <stop offset="100%" stopColor="rgba(36,91,255,0.04)" />
+          </linearGradient>
+        </defs>
+        <motion.path
+          d="M0 10 Q 300 4, 620 10 T 1200 9"
+          stroke="url(#graphite-stroke-grad)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          initial={reduced ? { pathLength: 1 } : { pathLength: 0, opacity: 0.25 }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 1.05, ease: LUXURY_EASE }}
+        />
+      </svg>
+    </div>
   );
 };
 
@@ -145,8 +241,8 @@ export const ExhibitionSectionReveal: React.FC<{
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 22, filter: 'blur(3px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.68, delay, ease: LUXURY_EASE }}
       className={className}

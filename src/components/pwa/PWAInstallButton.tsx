@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, Share, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
+import { useToast } from '../ui/ToastProvider';
 
 interface PWAInstallButtonProps {
   variant?: 'glass' | 'cobalt' | 'link';
@@ -12,6 +14,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   className = '',
 }) => {
   const { canInstallNatively, isIOS, isInstalled, promptInstall } = usePWAInstall();
+  const { notify } = useToast();
   const [showInstructions, setShowInstructions] = useState(false);
 
   if (isInstalled) {
@@ -20,7 +23,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
   const handleClick = async () => {
     if (canInstallNatively) {
-      await promptInstall();
+      const accepted = await promptInstall();
+      if (accepted) {
+        notify({
+          tone: 'success',
+          title: 'Alex Arts installed',
+          description: 'The exhibition is now ready from your home screen.',
+        });
+      }
       return;
     }
     setShowInstructions(true);
@@ -45,14 +55,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <span>Install App</span>
       </button>
 
-      {showInstructions && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pwa-install-title"
-          className="fixed inset-0 z-50 bg-[#101D40]/25 backdrop-blur-md flex items-end sm:items-center justify-center p-4"
-          onClick={() => setShowInstructions(false)}
-        >
+      {showInstructions &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pwa-install-title"
+            className="fixed inset-0 z-50 bg-[#101D40]/25 backdrop-blur-md flex items-end sm:items-center justify-center p-4"
+            onClick={() => setShowInstructions(false)}
+          >
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md glass-panel rounded-2xl p-6 space-y-4 bg-white/95 shadow-[0_24px_60px_rgba(16,29,64,0.2)]"
@@ -125,8 +137,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               Got It
             </button>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 };

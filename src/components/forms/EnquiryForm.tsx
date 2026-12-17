@@ -3,6 +3,7 @@ import { CheckCircle2, AlertCircle, Send } from 'lucide-react';
 import type { Artwork, EnquiryType } from '../../types/database';
 import { submitEnquiry } from '../../lib/enquiries';
 import { MagneticWrapper } from '../motion/MotionPrimitives';
+import { useToast } from '../ui/ToastProvider';
 
 interface EnquiryFormProps {
   publishedArtworks: Artwork[];
@@ -15,6 +16,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   initialType = 'general',
   initialArtworkId = '',
 }) => {
+  const { notify } = useToast();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -61,8 +63,19 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       setMessage('');
       setArtworkId('');
       setWebsite('');
+      notify({
+        tone: 'success',
+        title: 'Enquiry sent to Alex Arts',
+        description: 'Alex Muraria will review your message and respond directly by email.',
+      });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to send enquiry.');
+      const msg = err instanceof Error ? err.message : 'Unable to send enquiry.';
+      setErrorMsg(msg);
+      notify({
+        tone: 'error',
+        title: 'Could not send enquiry',
+        description: msg,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -257,7 +270,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#245BFF] hover:bg-[#1B49D8] text-white disabled:opacity-60 shadow-[0_12px_28px_-8px_rgba(36,91,255,0.5)] transition-all text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+          className="soft-light-sweep inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#245BFF] hover:bg-[#1B49D8] text-white disabled:opacity-60 shadow-[0_12px_28px_-8px_rgba(36,91,255,0.5)] transition-all text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
           <span>{submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}</span>

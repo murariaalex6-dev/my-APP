@@ -15,14 +15,17 @@ import { PWAInstallButton } from '../components/pwa/PWAInstallButton';
 import {
   ExhibitionSectionReveal,
   GlassSpotlight,
+  GraphiteStrokeDivider,
   KineticReveal,
   MagneticWrapper,
   ParallaxFrame,
+  SplitTextReveal,
 } from '../components/motion/MotionPrimitives';
 
 interface HomeProps {
   profile: Profile | null;
   siteSettings: Record<string, unknown>;
+  introActive?: boolean;
 }
 
 const HERO_TYPEWRITER_PHRASES = [
@@ -32,7 +35,11 @@ const HERO_TYPEWRITER_PHRASES = [
   'Precision in Every Line.',
 ];
 
-export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
+export const Home: React.FC<HomeProps> = ({
+  profile,
+  siteSettings,
+  introActive = false,
+}) => {
   const [featuredWorks, setFeaturedWorks] = useState<Artwork[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,9 +108,13 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
                   <h1 className="font-display text-4xl sm:text-6xl xl:text-[72px] font-semibold tracking-tight leading-[1.04] text-[#101D40] headline-balance">
                     {profile?.display_name || 'Alex Muraria'}
                   </h1>
-                  <p className="font-display text-lg sm:text-2xl min-h-[1.6em] text-[#101D40]">
-                    <TypewriterText phrases={HERO_TYPEWRITER_PHRASES} />
-                  </p>
+                  <div className="font-display text-lg sm:text-2xl min-h-[1.6em] text-[#101D40]">
+                    <TypewriterText
+                      phrases={HERO_TYPEWRITER_PHRASES}
+                      active={!introActive}
+                      enableSound={!introActive}
+                    />
+                  </div>
                 </div>
               </KineticReveal>
 
@@ -119,7 +130,7 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
                 <MagneticWrapper>
                   <Link
                     to="/gallery"
-                    className="min-h-[46px] inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 bg-[#245BFF] hover:bg-[#1B49D8] text-white shadow-[0_14px_32px_-10px_rgba(36,91,255,0.55)] transition-all text-sm font-semibold rounded-xl whitespace-nowrap"
+                    className="soft-light-sweep min-h-[46px] inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 bg-[#245BFF] hover:bg-[#1B49D8] text-white shadow-[0_14px_32px_-10px_rgba(36,91,255,0.55)] transition-all text-sm font-semibold rounded-xl whitespace-nowrap"
                   >
                     <span>Explore Gallery</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -194,7 +205,8 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
       {/* Dedicated Alex Arts Circular Monogram Band when Artwork occupies Hero */}
       {activeHeroImage && (
         <ExhibitionSectionReveal>
-          <section className="border-t border-[#245BFF]/10 py-14 sm:py-16 lg:py-20">
+          <GraphiteStrokeDivider />
+          <section className="py-14 sm:py-16 lg:py-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
               <GlassSpotlight className="p-6 sm:p-10 lg:p-12">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
@@ -202,9 +214,10 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
                     <p className="text-xs uppercase tracking-[0.2em] text-[#245BFF] font-semibold">
                       Studio Signature
                     </p>
-                    <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#101D40]">
-                      The Alex Arts Monogram
-                    </h2>
+                    <SplitTextReveal
+                      text="The Alex Arts Monogram"
+                      className="font-display text-2xl sm:text-4xl font-semibold text-[#101D40]"
+                    />
                     <p className="text-sm sm:text-base text-[#171C2B]/85 leading-relaxed max-w-xl">
                       <ColorMixText text="Every exhibition plate carries the unmistakable hand-drawn blue pencil signature of Alex Arts—bridging physical graphite craft with a spatial digital presentation." />
                     </p>
@@ -221,16 +234,18 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
 
       {/* Featured Works */}
       <ExhibitionSectionReveal>
-        <section className="border-t border-[#245BFF]/10 py-16 sm:py-20 lg:py-26">
+        <GraphiteStrokeDivider />
+        <section className="py-16 sm:py-20 lg:py-26">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-[#245BFF] font-semibold">
                   Selected Exhibition
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#101D40] mt-1.5">
-                  Featured Works
-                </h2>
+                <SplitTextReveal
+                  text="Featured Works"
+                  className="font-display text-3xl sm:text-4xl font-semibold text-[#101D40] mt-1.5"
+                />
               </div>
               <Link
                 to="/gallery"
@@ -287,7 +302,8 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
 
       {/* Artist Profile */}
       <ExhibitionSectionReveal>
-        <section className="border-t border-[#245BFF]/10 py-16 sm:py-20 lg:py-24">
+        <GraphiteStrokeDivider />
+        <section className="py-16 sm:py-20 lg:py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             <GlassSpotlight variant="subtle" className="p-6 sm:p-12">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
@@ -295,9 +311,10 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
                   <p className="text-xs uppercase tracking-[0.2em] text-[#245BFF] font-semibold">
                     Artist Profile
                   </p>
-                  <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#101D40]">
-                    {profile?.display_name || 'Alex Muraria'}
-                  </h2>
+                  <SplitTextReveal
+                    text={profile?.display_name || 'Alex Muraria'}
+                    className="font-display text-3xl sm:text-4xl font-semibold text-[#101D40]"
+                  />
                   {profile?.location && (
                     <p className="text-sm text-[#52607D]">{profile.location}</p>
                   )}
@@ -330,16 +347,18 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
 
       {/* Selected Collections */}
       <ExhibitionSectionReveal>
-        <section className="border-t border-[#245BFF]/10 py-16 sm:py-20 lg:py-24">
+        <GraphiteStrokeDivider />
+        <section className="py-16 sm:py-20 lg:py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-[#245BFF] font-semibold">
                   Curated Series
                 </p>
-                <h2 className="font-display text-3xl font-semibold text-[#101D40] mt-1.5">
-                  Selected Collections
-                </h2>
+                <SplitTextReveal
+                  text="Selected Collections"
+                  className="font-display text-3xl font-semibold text-[#101D40] mt-1.5"
+                />
               </div>
             </div>
 
@@ -422,9 +441,10 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
                 <p className="text-xs uppercase tracking-[0.2em] text-[#7554E8] font-semibold">
                   Private Commissions &amp; Acquisitions
                 </p>
-                <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#101D40] headline-balance">
-                  Discuss an original drawing or bespoke commission with the studio.
-                </h2>
+                <SplitTextReveal
+                  text="Discuss an original drawing or bespoke commission with the studio."
+                  className="font-display text-2xl sm:text-4xl font-semibold text-[#101D40] headline-balance"
+                />
                 <p className="text-sm sm:text-base text-[#171C2B]/85 leading-relaxed">
                   <ColorMixText text="Enquiries regarding exhibition works, private portrait commissions, or archival availability are received directly through the Alex Arts desk." />
                 </p>
@@ -433,7 +453,7 @@ export const Home: React.FC<HomeProps> = ({ profile, siteSettings }) => {
                 <MagneticWrapper>
                   <Link
                     to="/contact?type=commission"
-                    className="min-h-[46px] inline-flex items-center gap-2 px-7 py-3.5 bg-[#245BFF] hover:bg-[#1B49D8] text-white shadow-[0_14px_32px_-10px_rgba(36,91,255,0.55)] transition-all text-sm font-semibold rounded-xl whitespace-nowrap"
+                    className="soft-light-sweep min-h-[46px] inline-flex items-center gap-2 px-7 py-3.5 bg-[#245BFF] hover:bg-[#1B49D8] text-white shadow-[0_14px_32px_-10px_rgba(36,91,255,0.55)] transition-all text-sm font-semibold rounded-xl whitespace-nowrap"
                   >
                     <span>Enquire Now</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />

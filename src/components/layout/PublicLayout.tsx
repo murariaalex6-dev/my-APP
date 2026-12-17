@@ -33,10 +33,10 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ profile, socialLinks
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
-              initial={reduced ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.32, ease: LUXURY_EASE }}
+              initial={reduced ? false : { opacity: 0, y: 10, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={reduced ? undefined : { opacity: 0, y: -6, filter: 'blur(4px)' }}
+              transition={{ duration: 0.34, ease: LUXURY_EASE }}
             >
               <Outlet />
             </motion.div>
