@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { DEFAULT_STATIC_LOGO_SRC, useBrandLogo } from '../../context/BrandLogoContext';
 
 export const VIDEO_LOGO_SRC = '/assets/aistudio/video_logo_b80c3b1b.mp4';
-export const STATIC_LOGO_SRC = '/assets/aistudio/Alex_logo_83c192b7.jpeg';
+export const STATIC_LOGO_SRC = DEFAULT_STATIC_LOGO_SRC;
 
 interface VideoLogoProps {
   mode?: 'intro' | 'showcase' | 'compact';
@@ -30,9 +31,11 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const reduced = useReducedMotion();
+  const { logoSrc, showcaseMode } = useBrandLogo();
+  const showStaticImage = Boolean(reduced) || showcaseMode === 'image';
 
   const [muted, setMuted] = useState(true);
-  const [playing, setPlaying] = useState(autoPlay && !reduced);
+  const [playing, setPlaying] = useState(autoPlay && !showStaticImage);
   const [ended, setEnded] = useState(false);
 
   // Subtle 3D interactive glass tilt
@@ -49,7 +52,7 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
 
   useEffect(() => {
     const vid = videoRef.current;
-    if (!vid || reduced || !autoPlay) return;
+    if (!vid || showStaticImage || !autoPlay) return;
 
     let cancelled = false;
     const startPlayback = async () => {
@@ -147,10 +150,11 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
 
         {/* Circular clipped signature viewport */}
         <div className="relative w-full h-full rounded-full overflow-hidden bg-white border-2 border-white shadow-inner">
-          {reduced ? (
+          {showStaticImage ? (
             <img
-              src={STATIC_LOGO_SRC}
+              src={logoSrc}
               alt="Alex Arts Signature Logo"
+              referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-center scale-105"
             />
           ) : (
@@ -182,7 +186,7 @@ export const VideoLogo: React.FC<VideoLogoProps> = ({
       </motion.div>
 
       {/* Refined frosted white & cobalt controls neatly positioned beneath the circular medallion */}
-      {showControls && !reduced && (
+      {showControls && !showStaticImage && (
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-panel shadow-sm">
           <button
             type="button"

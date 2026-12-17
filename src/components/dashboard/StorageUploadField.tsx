@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useState } from 'react';
-import { Lock, Globe, Upload, Trash2, RefreshCw, Eye, FileText } from 'lucide-react';
+import { Lock, Globe, Upload, Trash2, RefreshCw, Eye, FileText, Zap } from 'lucide-react';
 import {
   BUCKETS,
   getPrivateSignedUrl,
   getPublicStorageUrl,
   UploadResult,
 } from '../../lib/storage';
+import { formatBytes, optimizeImageForUpload } from '../../lib/imageOptimizer';
 import { ExhibitionLoader } from '../ui/ExhibitionLoader';
 
 interface StorageUploadFieldProps {
@@ -17,6 +18,9 @@ interface StorageUploadFieldProps {
   onChangePath: (path: string | null) => void;
   accept?: string;
   disabled?: boolean;
+  optimizeImage?: boolean;
+  maxDimension?: number;
+  quality?: number;
 }
 
 export const StorageUploadField: React.FC<StorageUploadFieldProps> = ({
@@ -28,9 +32,16 @@ export const StorageUploadField: React.FC<StorageUploadFieldProps> = ({
   onChangePath,
   accept = 'image/jpeg,image/png,image/webp,image/avif',
   disabled = false,
+  optimizeImage,
+  maxDimension = 2000,
+  quality = 0.9,
 }) => {
   const inputId = useId();
   const isPrivate = bucket === BUCKETS.PRIVATE_ARTWORK;
+  const canOptimize = !isPrivate;
+  const [optimizeEnabled, setOptimizeEnabled] = useState<boolean>(
+    optimizeImage ?? canOptimize
+  );
 
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -72,19 +83,40 @@ export const StorageUploadField: React.FC<StorageUploadFieldProps> = ({
   }, [bucket, currentPath, isPrivate]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const rawFile = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!rawFile) return;
 
     setUploading(true);
-    setProgress(10);
+    setProgress(8);
     setError(null);
     setSuccess(null);
 
     try {
-      const res = await onUpload(file, (pct) => setProgress(pct));
+      let fileToUpload = rawFile;
+      let savingsNote = '';
+
+      if (canOptimize && optimizeEnabled) {
+        const opt = await optimizeImageForUpload(rawFile, {
+          maxDimension,
+          quality,
+        });
+        fileToUpload = opt.file;
+        if (opt.optimized) {
+          const pctSaved = Math.max(
+            1,
+            Math.round((1 - opt.finalBytes / Math.max(1, opt.originalBytes)) * 100)
+          );
+          savingsNote = ` · Fast WebP: ${formatBytes(opt.originalBytes)} → ${formatBytes(
+            opt.finalBytes
+          )} (${pctSaved}% lighter)`;
+        }
+      }
+
+      setProgress(22);
+      const res = await onUpload(fileToUpload, (pct) => setProgress(pct));
       onChangePath(res.path);
-      setSuccess(`Uploaded ${file.name}`);
+      setSuccess(`Uploaded ${fileToUpload.name}${savingsNote}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.');
     } finally {
@@ -118,6 +150,21 @@ export const StorageUploadField: React.FC<StorageUploadFieldProps> = ({
           )}
         </span>
       </div>
+
+      {canOptimize && (
+        <label className="flex items-center gap-2 text-[11px] text-[#101D40] bg-white/80 border border-[#245BFF]/12 rounded-lg px-2.5 py-1.5 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={optimizeEnabled}
+            onChange={(e) => setOptimizeEnabled(e.target.checked)}
+            className="accent-[#245BFF] w-3.5 h-3.5"
+          />
+          <Zap className="w-3.5 h-3.5 text-[#245BFF] shrink-0" aria-hidden="true" />
+          <span>
+            Fast WebP optimization ({Math.round(quality * 100)}% crisp detail · max {maxDimension}px)
+          </span>
+        </label>
+      )}
 
       {uploading && (
         <div className="space-y-2 py-2">

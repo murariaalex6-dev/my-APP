@@ -86,6 +86,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
           referrerPolicy="no-referrer"
           loading={priority ? 'eager' : 'lazy'}
           decoding={priority ? 'sync' : 'async'}
+          fetchPriority={priority ? 'high' : 'auto'}
           onLoad={() => setLoaded(true)}
           onError={() => {
             setLoaded(true);

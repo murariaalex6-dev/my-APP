@@ -12,6 +12,7 @@ import { LUXURY_EASE } from './components/motion/MotionPrimitives';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import { ToastProvider } from './components/ui/ToastProvider';
+import { BrandLogoProvider } from './context/BrandLogoContext';
 import { Home } from './pages/Home';
 import { Gallery } from './pages/Gallery';
 import { ArtworkDetail } from './pages/ArtworkDetail';
@@ -66,85 +67,87 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <OfflineIndicator />
-      {/* Initial Exhibition Circular Video Logo Curtain */}
-      <AnimatePresence>
-        {showIntro && (
-          <motion.div
-            key="video-intro-curtain"
-            aria-label="Exhibition Introduction"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.02, filter: 'blur(8px)' }}
-            transition={{ duration: 0.6, ease: LUXURY_EASE }}
-            className="fixed inset-0 z-50 exhibition-atmosphere spatial-grid flex flex-col items-center justify-center p-6"
-          >
-            <VideoLogo
-              mode="intro"
-              autoPlay
-              loop={false}
-              showControls
-              onEnded={() => {
-                window.setTimeout(dismissIntro, 500);
-              }}
-            />
-
-            <button
-              type="button"
-              onClick={dismissIntro}
-              className="mt-7 px-6 py-2.5 glass-panel hover:border-[#245BFF]/40 rounded-full text-xs uppercase tracking-[0.18em] text-[#101D40] hover:text-[#245BFF] font-medium transition-all cursor-pointer"
-            >
-              Enter Exhibition &rarr;
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <BrowserRouter>
-        <Routes>
-          {/* Public Digital Exhibition */}
-          <Route
-            element={<PublicLayout profile={profile} socialLinks={socialLinks} />}
-          >
-            <Route
-              path="/"
-              element={
-                <Home
-                  profile={profile}
-                  siteSettings={siteSettings}
-                  introActive={showIntro}
+      <BrandLogoProvider siteSettings={siteSettings}>
+        <ToastProvider>
+          <OfflineIndicator />
+          {/* Initial Exhibition Circular Video Logo Curtain */}
+          <AnimatePresence>
+            {showIntro && (
+              <motion.div
+                key="video-intro-curtain"
+                aria-label="Exhibition Introduction"
+                initial={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: 1.02, filter: 'blur(8px)' }}
+                transition={{ duration: 0.6, ease: LUXURY_EASE }}
+                className="fixed inset-0 z-50 exhibition-atmosphere spatial-grid flex flex-col items-center justify-center p-6"
+              >
+                <VideoLogo
+                  mode="intro"
+                  autoPlay
+                  loop={false}
+                  showControls
+                  onEnded={() => {
+                    window.setTimeout(dismissIntro, 500);
+                  }}
                 />
-              }
-            />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route
-              path="/artwork/:slug"
-              element={<ArtworkDetail profile={profile} />}
-            />
-            <Route
-              path="/contact"
-              element={<Contact profile={profile} socialLinks={socialLinks} />}
-            />
-          </Route>
 
-          {/* Private Studio Administration */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="artworks" element={<ArtworkManager />} />
-            <Route path="categories" element={<CategoryManager />} />
-            <Route path="media" element={<MediaManager />} />
-            <Route path="enquiries" element={<EnquiriesManager />} />
-            <Route path="analytics" element={<AnalyticsDashboard />} />
-            <Route path="profile" element={<ProfileEditor />} />
-            <Route path="social" element={<SocialLinksManager />} />
-            <Route path="settings" element={<SettingsManager />} />
-          </Route>
+                <button
+                  type="button"
+                  onClick={dismissIntro}
+                  className="mt-7 px-6 py-2.5 glass-panel hover:border-[#245BFF]/40 rounded-full text-xs uppercase tracking-[0.18em] text-[#101D40] hover:text-[#245BFF] font-medium transition-all cursor-pointer"
+                >
+                  Enter Exhibition &rarr;
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-      </ToastProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public Digital Exhibition */}
+              <Route
+                element={<PublicLayout profile={profile} socialLinks={socialLinks} />}
+              >
+                <Route
+                  path="/"
+                  element={
+                    <Home
+                      profile={profile}
+                      siteSettings={siteSettings}
+                      introActive={showIntro}
+                    />
+                  }
+                />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route
+                  path="/artwork/:slug"
+                  element={<ArtworkDetail profile={profile} />}
+                />
+                <Route
+                  path="/contact"
+                  element={<Contact profile={profile} socialLinks={socialLinks} />}
+                />
+              </Route>
+
+              {/* Private Studio Administration */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="artworks" element={<ArtworkManager />} />
+                <Route path="categories" element={<CategoryManager />} />
+                <Route path="media" element={<MediaManager />} />
+                <Route path="enquiries" element={<EnquiriesManager />} />
+                <Route path="analytics" element={<AnalyticsDashboard />} />
+                <Route path="profile" element={<ProfileEditor />} />
+                <Route path="social" element={<SocialLinksManager />} />
+                <Route path="settings" element={<SettingsManager />} />
+              </Route>
+
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
+      </BrandLogoProvider>
     </MotionConfig>
   );
 }

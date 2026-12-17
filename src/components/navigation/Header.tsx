@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { STATIC_LOGO_SRC } from '../ui/VideoLogo';
+import { useBrandLogo } from '../../context/BrandLogoContext';
 import { MagneticWrapper, LUXURY_EASE } from '../motion/MotionPrimitives';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { QuickAdminLogin } from '../admin/QuickAdminLogin';
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
 ];
 
 export const Header: React.FC = () => {
+  const { logoSrc } = useBrandLogo();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -41,8 +42,9 @@ export const Header: React.FC = () => {
         >
           <span className="w-9 h-9 rounded-full overflow-hidden border border-[#245BFF]/20 bg-white shadow-[0_4px_14px_rgba(36,91,255,0.16)] shrink-0">
             <img
-              src={STATIC_LOGO_SRC}
+              src={logoSrc}
               alt="Alex Arts"
+              referrerPolicy="no-referrer"
               className="w-full h-full object-cover scale-110 transition-transform duration-300 group-hover:scale-125"
             />
           </span>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Lock } from 'lucide-react';
 import { getCurrentSession, isAdminUser, signInAdmin } from '../lib/auth';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { STATIC_LOGO_SRC } from '../components/ui/VideoLogo';
+import { useBrandLogo } from '../context/BrandLogoContext';
 import { PageMeta } from '../components/ui/PageMeta';
 import { GlassSpotlight, MagneticWrapper } from '../components/motion/MotionPrimitives';
 import { useCurrentYear } from '../hooks/useCurrentYear';
@@ -11,6 +11,7 @@ import { useCurrentYear } from '../hooks/useCurrentYear';
 export const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
   const year = useCurrentYear();
+  const { logoSrc } = useBrandLogo();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -61,8 +62,9 @@ export const AdminLogin: React.FC = () => {
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-[#245BFF]/20 bg-white shadow-[0_12px_28px_rgba(36,91,255,0.18)]">
               <img
-                src={STATIC_LOGO_SRC}
+                src={logoSrc}
                 alt="Alex Arts"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover scale-110"
               />
             </div>

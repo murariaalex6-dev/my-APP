@@ -23,7 +23,7 @@ import {
   subscribeToAuthChanges,
 } from '../lib/auth';
 import { ExhibitionLoader } from '../components/ui/ExhibitionLoader';
-import { STATIC_LOGO_SRC } from '../components/ui/VideoLogo';
+import { useBrandLogo } from '../context/BrandLogoContext';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -32,7 +32,7 @@ const ADMIN_NAV = [
   { to: '/admin/media', label: 'Media Vault', icon: HardDrive, end: false },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Mail, end: false },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3, end: false },
-  { to: '/admin/profile', label: 'Artist Profile', icon: UserCog, end: false },
+  { to: '/admin/profile', label: 'Profile & Logo', icon: UserCog, end: false },
   { to: '/admin/social', label: 'Social Links', icon: Share2, end: false },
   { to: '/admin/settings', label: 'Site Settings', icon: Settings, end: false },
 ];
@@ -40,6 +40,7 @@ const ADMIN_NAV = [
 export const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logoSrc } = useBrandLogo();
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -104,7 +105,7 @@ export const AdminLayout: React.FC = () => {
       <div className="space-y-6">
         <Link to="/admin" className="flex items-center gap-3 pb-4 border-b border-[#245BFF]/10">
           <div className="w-9 h-9 rounded-full overflow-hidden border border-[#245BFF]/20 bg-white shrink-0">
-            <img src={STATIC_LOGO_SRC} alt="Alex Arts" className="w-full h-full object-cover scale-110" />
+            <img src={logoSrc} alt="Alex Arts" referrerPolicy="no-referrer" className="w-full h-full object-cover scale-110" />
           </div>
           <div className="min-w-0">
             <p className="font-display text-base font-semibold text-[#101D40] leading-tight">
@@ -169,7 +170,7 @@ export const AdminLayout: React.FC = () => {
       <div className="lg:hidden sticky top-0 z-40 glass-nav border-b border-[#245BFF]/12 px-4 h-14 flex items-center justify-between">
         <Link to="/admin" className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-full overflow-hidden border border-[#245BFF]/20 bg-white">
-            <img src={STATIC_LOGO_SRC} alt="Alex Arts" className="w-full h-full object-cover scale-110" />
+            <img src={logoSrc} alt="Alex Arts" referrerPolicy="no-referrer" className="w-full h-full object-cover scale-110" />
           </div>
           <span className="font-display text-base font-semibold text-[#101D40]">Studio Portal</span>
         </Link>

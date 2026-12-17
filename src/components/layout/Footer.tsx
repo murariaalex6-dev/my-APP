@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import type { Profile, SocialLink } from '../../types/database';
-import { STATIC_LOGO_SRC } from '../ui/VideoLogo';
+import { useBrandLogo } from '../../context/BrandLogoContext';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { useCurrentYear } from '../../hooks/useCurrentYear';
 import { QuickAdminLogin } from '../admin/QuickAdminLogin';
@@ -14,6 +14,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
   const year = useCurrentYear();
+  const { logoSrc } = useBrandLogo();
   const displayName = profile?.display_name || 'Alex Muraria';
 
   return (
@@ -25,8 +26,9 @@ export const Footer: React.FC<FooterProps> = ({ profile, socialLinks }) => {
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 rounded-full overflow-hidden border border-[#245BFF]/20 bg-white shadow-[0_6px_18px_rgba(36,91,255,0.16)] shrink-0">
                 <img
-                  src={STATIC_LOGO_SRC}
+                  src={logoSrc}
                   alt="Alex Arts"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover scale-110"
                 />
               </div>

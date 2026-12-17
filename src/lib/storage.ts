@@ -97,7 +97,7 @@ async function uploadToBucket(
 
   onProgress?.(45);
   const { data, error } = await supabase.storage.from(bucket).upload(objectPath, file, {
-    cacheControl: '3600',
+    cacheControl: '31536000',
     upsert: false,
     contentType: file.type || 'application/octet-stream',
   });

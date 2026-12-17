@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { STATIC_LOGO_SRC } from './VideoLogo';
+import { useBrandLogo } from '../../context/BrandLogoContext';
 
 interface ExhibitionLoaderProps {
   mode?: 'intro' | 'compact';
@@ -18,6 +18,7 @@ export const ExhibitionLoader: React.FC<ExhibitionLoaderProps> = ({
   className = '',
 }) => {
   const reduced = useReducedMotion();
+  const { logoSrc } = useBrandLogo();
   const dimClass =
     size === 'sm' ? 'w-11 h-11' : size === 'lg' ? 'w-20 h-20' : 'w-14 h-14';
 
@@ -46,8 +47,9 @@ export const ExhibitionLoader: React.FC<ExhibitionLoaderProps> = ({
         )}
         <div className="w-[68%] h-[68%] rounded-full overflow-hidden border border-[#245BFF]/20 bg-white shadow-[0_6px_18px_rgba(36,91,255,0.18)]">
           <img
-            src={STATIC_LOGO_SRC}
+            src={logoSrc}
             alt="Alex Arts"
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover scale-110"
           />
         </div>

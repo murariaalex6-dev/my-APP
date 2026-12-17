@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import type { SiteSetting } from '../types/database';
 import {
   deleteSiteSettingAdmin,
@@ -95,6 +96,16 @@ export const SettingsManager: React.FC = () => {
         <p className="text-sm text-[#52607D]">
           Manage public presentation configuration stored in{' '}
           <code className="font-mono text-xs text-[#245BFF]">site_settings</code>. Only keys marked public are exposed to visitors.
+        </p>
+        <p className="text-xs text-[#52607D]">
+          Looking to upload or change the studio logo?{' '}
+          <Link
+            to="/admin/profile"
+            className="inline-flex items-center gap-1 font-semibold text-[#245BFF] hover:underline"
+          >
+            <span>Open Profile &amp; Logo Editor</span>
+            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+          </Link>
         </p>
       </header>
 
